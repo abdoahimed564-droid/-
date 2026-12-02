@@ -1,0 +1,377 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public directory profile, status, bio, and E2EE identity key for a user (zero PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handle": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]{3,24}$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "avatarColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "avatarDataUrl": { "type": "string", "maxLength": 96000 },
+        "status": { "type": "string", "enum": ["online", "idle", "dnd", "invisible"] },
+        "isOnline": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "customStatus": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "isVip": { "type": "boolean" },
+        "vipTier": { "type": "string", "enum": ["none", "monthly", "lifetime"] },
+        "vipAccentColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "vipSessionId": { "type": "string", "maxLength": 128, "pattern": "^(cs_[a-zA-Z0-9_\\-]{8,120}|admin_granted)$" },
+        "coins": { "type": "number" },
+        "freeBoosts": { "type": "number" },
+        "profileTheme": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-z0-9\\-]+$" },
+        "profileLayout": { "type": "string", "enum": ["classic", "gradient-pro", "split-showcase", "obsidian-bento"] },
+        "profileDecoration": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z0-9\\-]+$" },
+        "profileFrame": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z0-9\\-]+$" },
+        "profileNameplate": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z0-9\\-]+$" },
+        "profileFont": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z0-9\\-]+$" },
+        "equippedServerTag": { "type": "object", "description": "Active Discord-style guild tag badge adopted from a joined server." },
+        "preferredCurrency": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "unlockedCosmetics": { "type": "array" },
+        "publicKey": { "type": "object", "description": "ECDH P-256 public key JWK map." },
+        "keyFingerprint": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "discoverable": { "type": "boolean" },
+        "keyCreatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "handle", "displayName", "avatarColor",
+        "publicKey", "keyFingerprint", "discoverable",
+        "keyCreatedAt", "createdAt", "updatedAt"
+      ]
+    },
+    "HandleReservation": {
+      "title": "HandleReservation",
+      "description": "Unique handle index mapping lowercase handles to user IDs.",
+      "type": "object",
+      "properties": {
+        "handle": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]{3,24}$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["handle", "uid", "createdAt"]
+    },
+    "PrivateVault": {
+      "title": "PrivateVault",
+      "description": "Owner-only private settings, email PII, and passphrase-encrypted key backup.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "encryptedKeyBackup": { "type": "object" },
+        "appLockPassword": { "type": "object", "description": "PBKDF2-SHA256 salted hash for optional personal workspace lock password." },
+        "privacySettings": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "privacySettings", "updatedAt"]
+    },
+    "JoinedServerRef": {
+      "title": "JoinedServerRef",
+      "description": "Owner-only reference to a joined encrypted server and user's wrapped server key.",
+      "type": "object",
+      "properties": {
+        "serverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "wrappedServerKey": { "type": "object", "description": "Server AES-256-GCM key wrapped with user's ECDH key." },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serverId", "uid", "wrappedServerKey", "joinedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct encrypted conversation metadata between two participants.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantA": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantB": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participants": { "type": "array" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "disappearingSeconds": { "type": "number" },
+        "lastMessage": { "type": "object" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "participantA", "participantB", "participants",
+        "createdBy", "disappearingSeconds", "lastMessageAt", "createdAt", "updatedAt"
+      ]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "Client-side AES-256-GCM encrypted DM envelope.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participants": { "type": "array" },
+        "ciphertext": { "type": "string", "minLength": 16, "maxLength": 450000 },
+        "iv": { "type": "string", "minLength": 12, "maxLength": 64 },
+        "senderPublicKey": { "type": "object" },
+        "recipientPublicKey": { "type": "object" },
+        "senderKeyFingerprint": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "recipientKeyFingerprint": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "conversationId", "senderId", "recipientId", "participants",
+        "ciphertext", "iv", "senderPublicKey", "recipientPublicKey",
+        "senderKeyFingerprint", "recipientKeyFingerprint", "createdAt"
+      ]
+    },
+    "Server": {
+      "title": "Server",
+      "description": "Discord-style encrypted community server with text and voice/video/stream channels.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "description": { "type": "string", "maxLength": 200 },
+        "iconColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inviteCode": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[a-zA-Z0-9\\-]{3,48}$" },
+        "wrappedKeyByInvite": { "type": "object", "description": "Server AES-256-GCM key encrypted with inviteCode." },
+        "isPublic": { "type": "boolean" },
+        "serverTag": { "type": "object", "description": "Server guild tag configuration (label, icon, color)." },
+        "boostCount": { "type": "number" },
+        "lastBoostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "name", "description", "iconColor", "ownerId",
+        "inviteCode", "wrappedKeyByInvite", "isPublic", "createdAt", "updatedAt"
+      ]
+    },
+    "ServerBoost": {
+      "title": "ServerBoost",
+      "description": "Verified real-currency boost receipt applied to a server.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "boostAmount": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3, "pattern": "^[A-Z]{3}$" },
+        "amountDisplay": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "paymentSessionId": { "type": "string", "minLength": 8, "maxLength": 128, "pattern": "^bs_[a-zA-Z0-9_]{8,120}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "serverId", "uid", "boostAmount", "currency", "amountDisplay", "paymentSessionId", "createdAt"]
+    },
+    "ServerInvite": {
+      "title": "ServerInvite",
+      "description": "Invite slug lookup mapping readable server invite slugs to server IDs.",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[a-zA-Z0-9\\-]{3,48}$" },
+        "serverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "serverId", "ownerId", "createdAt"]
+    },
+    "ServerMember": {
+      "title": "ServerMember",
+      "description": "Member entry in a server roster.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["owner", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "serverId", "role", "joinedAt"]
+    },
+    "ServerChannel": {
+      "title": "ServerChannel",
+      "description": "Text or Voice/Video/Stream channel within a server.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "topic": { "type": "string", "maxLength": 140 },
+        "type": { "type": "string", "enum": ["text", "voice"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "serverId", "name", "topic", "type", "createdBy", "createdAt"]
+    },
+    "EncryptedChannelMessage": {
+      "title": "EncryptedChannelMessage",
+      "description": "Client-side AES-256-GCM encrypted server channel message.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ciphertext": { "type": "string", "minLength": 16, "maxLength": 450000 },
+        "iv": { "type": "string", "minLength": 12, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "serverId", "channelId", "senderId", "ciphertext", "iv", "createdAt"]
+    },
+    "CallPeer": {
+      "title": "CallPeer",
+      "description": "Active participant presence inside a WebRTC voice, video, or screen stream room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "audioEnabled": { "type": "boolean" },
+        "videoEnabled": { "type": "boolean" },
+        "screenSharing": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "roomId", "audioEnabled", "videoEnabled", "screenSharing", "joinedAt", "updatedAt"]
+    },
+    "WebRtcSignal": {
+      "title": "WebRtcSignal",
+      "description": "WebRTC peer-to-peer offer, answer, or ICE candidate signaling envelope.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["offer", "answer", "ice"] },
+        "payload": { "type": "string", "minLength": 2, "maxLength": 32768 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "fromUid", "toUid", "type", "payload", "createdAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global site branding, announcement banner, custom CSS, and visual drag-and-drop builder elements configured by the admin.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "announcement": { "type": "string", "maxLength": 200 },
+        "customCss": { "type": "string", "maxLength": 20000 },
+        "builderJson": { "type": "string", "maxLength": 60000 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "announcement", "customCss", "updatedBy", "updatedAt"]
+    },
+    "AdminSession": {
+      "title": "AdminSession",
+      "description": "Passcode-verified admin session record granting Admin Console permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "keyProof": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "keyProof", "unlockedAt"]
+    },
+    "LiveCall": {
+      "title": "LiveCall",
+      "description": "Real-time voice lounge or DM call announcement allowing online users to accept or decline.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "hostHandle": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "hostAvatarColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "hostAvatarUrl": { "type": "string", "maxLength": 96000 },
+        "roomLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "type": "string", "enum": ["server-lounge", "public-lounge", "dm"] },
+        "isPublic": { "type": "boolean" },
+        "serverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "callId", "roomId", "hostUid", "hostName", "hostHandle",
+        "hostAvatarColor", "roomLabel", "kind", "isPublic", "status",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminSession" },
+      "description": "Passcode-verified admin access documents."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public E2EE directory profiles, status, and bio (zero PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateVault" },
+      "description": "Owner-only private vault storing PII and encrypted key backup."
+    },
+    "/users/{userId}/joinedServers/{serverId}": {
+      "schema": { "$ref": "#/entities/JoinedServerRef" },
+      "description": "Owner-only list of joined servers and ECDH-wrapped server keys."
+    },
+    "/handles/{handle}": {
+      "schema": { "$ref": "#/entities/HandleReservation" },
+      "description": "Handle-to-UID reservation lookup documents."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct 1:1 or self-vault encrypted conversation threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "Client-encrypted AES-GCM message envelopes inside a conversation."
+    },
+    "/servers/{serverId}": {
+      "schema": { "$ref": "#/entities/Server" },
+      "description": "Encrypted community servers."
+    },
+    "/serverInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/ServerInvite" },
+      "description": "Invite code lookup documents."
+    },
+    "/servers/{serverId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/ServerMember" },
+      "description": "Server member roster."
+    },
+    "/servers/{serverId}/boosts/{boostId}": {
+      "schema": { "$ref": "#/entities/ServerBoost" },
+      "description": "Real-currency server boost receipts."
+    },
+    "/servers/{serverId}/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/ServerChannel" },
+      "description": "Server text and voice/video/stream channels."
+    },
+    "/servers/{serverId}/channels/{channelId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedChannelMessage" },
+      "description": "AES-256-GCM encrypted messages in a server channel."
+    },
+    "/rooms/{roomId}/peers/{peerUid}": {
+      "schema": { "$ref": "#/entities/CallPeer" },
+      "description": "Live WebRTC call and stream participants."
+    },
+    "/rooms/{roomId}/signals/{signalId}": {
+      "schema": { "$ref": "#/entities/WebRtcSignal" },
+      "description": "Targeted WebRTC signaling packets."
+    },
+    "/siteConfig/{docId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Passcode-verified admin live site branding, announcement, and custom CSS."
+    },
+    "/liveCalls/{callId}": {
+      "schema": { "$ref": "#/entities/LiveCall" },
+      "description": "Active call and voice lounge announcements visible to online users."
+    }
+  }
+}

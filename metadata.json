@@ -1,0 +1,11 @@
+{
+  "name": "Remix CipherLine",
+  "description": "End-to-end encrypted private messaging with zero-knowledge storage and ephemeral threads.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
